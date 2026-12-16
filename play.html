@@ -4,77 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0B1220">
-<title>金铲铲之战</title>
+<title>閲戦摬閾蹭箣鎴?/title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;background:#0B1220}
   body{display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
 
-  /* ===== 顶部工具条 ===== */
-  #bar{
-    flex:none;height:calc(46px + env(safe-area-inset-top));
-    padding:env(safe-area-inset-top) 10px 0;
-    display:flex;align-items:center;gap:8px;
+  #bar{flex:none;height:calc(46px + env(safe-area-inset-top));
+    padding:env(safe-area-inset-top) 10px 0;display:flex;align-items:center;gap:8px;
     background:linear-gradient(180deg,#16233A,#0E1829);
-    border-bottom:1px solid rgba(255,255,255,.08);
-    z-index:10;transition:transform .25s ease;
-  }
+    border-bottom:1px solid rgba(255,255,255,.08);z-index:30;transition:transform .25s ease}
   #bar.hide{transform:translateY(-100%)}
-  .btn{
-    flex:none;height:32px;padding:0 13px;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:5px;
-    font-size:13px;font-weight:700;color:#EAF2FF;
-    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
-    border-radius:9px;transition:.15s;white-space:nowrap;
-  }
+  .btn{flex:none;height:32px;padding:0 13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+    font-size:13px;font-weight:700;color:#EAF2FF;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.16);border-radius:9px;transition:.15s;white-space:nowrap}
   .btn:active{background:rgba(255,255,255,.2);transform:scale(.95)}
   .btn.primary{background:linear-gradient(135deg,#3B82F6,#2563EB);border-color:rgba(255,255,255,.22)}
-  #title{
-    flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
-    font-size:13px;font-weight:700;color:#9FB3D1;text-align:center;
-  }
+  #title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+    font-size:13px;font-weight:700;color:#9FB3D1;text-align:center}
 
-  /* ===== 舞台 ===== */
   #stage{flex:1;position:relative;overflow:hidden;background:#0B1220}
   #frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0B1220}
 
-  /* ===== 加载 / 错误 ===== */
-  #mask{
-    position:absolute;inset:0;z-index:5;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
-    background:#0B1220;color:#9FB3D1;font-size:14px;
-    transition:opacity .35s;
-  }
+  #mask{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;background:#0B1220;
+    color:#9FB3D1;font-size:14px;transition:opacity .35s}
   #mask.gone{opacity:0;pointer-events:none}
-  .ring{
-    width:34px;height:34px;border-radius:50%;
-    border:3px solid rgba(255,255,255,.12);border-top-color:#3B82F6;
-    animation:spin .8s linear infinite;
-  }
+  .ring{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.12);
+    border-top-color:#3B82F6;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   #err{display:none;text-align:center;padding:0 28px;line-height:1.7}
   #err.on{display:block}
 
-  /* ===== 全屏时隐藏工具条（配合沉浸） ===== */
-  #hintTip{
-    position:absolute;left:50%;bottom:26px;transform:translateX(-50%);
-    z-index:6;padding:7px 15px;border-radius:20px;
-    background:rgba(0,0,0,.62);color:#DCE7F7;font-size:12.5px;
-    opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;
-  }
+  /* ===== 妗岄潰妯″紡寮曞 ===== */
+  #guide{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;
+    align-items:center;justify-content:center;padding:26px 22px calc(26px + env(safe-area-inset-bottom));
+    background:radial-gradient(120% 80% at 50% 0%,#172A47 0%,#0B1220 62%);overflow-y:auto}
+  #guide.on{display:flex}
+  .gIcon{font-size:52px;line-height:1;margin-bottom:14px;filter:drop-shadow(0 6px 16px rgba(59,130,246,.4))}
+  #guide h2{font-size:19px;font-weight:800;color:#EAF2FF;margin-bottom:10px;text-align:center;letter-spacing:.3px}
+  #guide .sub{font-size:13px;color:#8FA5C4;line-height:1.75;text-align:center;max-width:330px;margin-bottom:20px}
+  #guide .sub b{color:#8FB8F0;font-weight:700}
+
+  .steps{width:100%;max-width:340px;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+  .step{display:flex;gap:11px;font-size:12.5px;color:#A9BEDB;line-height:1.65;margin-bottom:11px}
+  .step:last-child{margin-bottom:0}
+  .num{flex:none;width:19px;height:19px;border-radius:50%;background:rgba(59,130,246,.22);
+    color:#7FB0F5;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .step em{font-style:normal;color:#E4EEFB;font-weight:700}
+
+  .actions{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+  .abtn{height:44px;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;transition:.15s}
+  .abtn:active{transform:scale(.97)}
+  .abtn.main{background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;
+    box-shadow:0 6px 18px rgba(37,99,235,.35)}
+  .abtn.ghost{background:rgba(255,255,255,.07);color:#C7D8EF;border-color:rgba(255,255,255,.14)}
+  .hintSmall{font-size:11px;color:#5D7391;margin-top:12px;text-align:center;line-height:1.6}
+
+  #hintTip{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;
+    padding:8px 16px;border-radius:20px;background:rgba(0,0,0,.78);color:#DCE7F7;
+    font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
   #hintTip.on{opacity:1}
 
-  /* ===== 工具条隐藏时的浮动救急按钮（全屏 / 沉浸都能用） ===== */
-  #floatBtn{
-    position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:20;
-    height:34px;padding:0 14px;cursor:pointer;
-    display:none;align-items:center;gap:5px;
-    font-size:12.5px;font-weight:800;color:#fff;
-    background:rgba(20,32,52,.82);border:1px solid rgba(255,255,255,.26);
-    border-radius:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    box-shadow:0 3px 12px rgba(0,0,0,.35);
-    opacity:.92;transition:opacity .2s,transform .15s;
-  }
+  #floatBtn{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:20;
+    height:34px;padding:0 14px;cursor:pointer;display:none;align-items:center;gap:5px;
+    font-size:12.5px;font-weight:800;color:#fff;background:rgba(20,32,52,.82);
+    border:1px solid rgba(255,255,255,.26);border-radius:18px;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 3px 12px rgba(0,0,0,.35);opacity:.92;transition:opacity .2s,transform .15s}
   #floatBtn.on{display:flex}
   #floatBtn:active{transform:scale(.94);opacity:1}
 </style>
@@ -82,81 +81,194 @@
 <body>
 
 <div id="bar">
-  <button class="btn" id="back" type="button">‹ 返回</button>
-  <div id="title">金铲铲之战</div>
-  <button class="btn primary" id="fs" type="button">全屏</button>
+  <button class="btn" id="back" type="button">鈥?杩斿洖</button>
+  <div id="title">閲戦摬閾蹭箣鎴?/div>
+  <button class="btn primary" id="fs" type="button">鍏ㄥ睆</button>
 </div>
 
 <div id="stage">
   <iframe id="frame" src="about:blank"
-    allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write"
+    allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write; gamepad"
     referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+  <!-- 鍔犺浇閬僵 -->
   <div id="mask">
     <div class="ring" id="ring"></div>
-    <div id="loadTxt">正在进入金铲铲之战…</div>
+    <div id="loadTxt">姝ｅ湪杩涘叆閲戦摬閾蹭箣鎴樷€?/div>
     <div id="err">
-      <p><b>加载失败或被对方拦截</b></p>
-      <p style="font-size:12.5px;opacity:.75;margin-top:6px">部分游戏禁止内嵌，可点右上角「浏览器打开」</p>
-      <button class="btn primary" id="openOuter" style="margin:16px auto 0" type="button">浏览器打开</button>
+      <p><b>鍔犺浇澶辫触鎴栬瀵规柟鎷︽埅</b></p>
+      <p style="font-size:12.5px;opacity:.75;margin-top:6px">鍙敼鐢ㄦ祻瑙堝櫒鐩存帴鎵撳紑</p>
+      <button class="btn primary" id="openOuter" style="margin:16px auto 0" type="button">娴忚鍣ㄦ墦寮€</button>
     </div>
   </div>
+
+  <!-- 妗岄潰妯″紡寮曞 -->
+  <div id="guide">
+    <div class="gIcon">馃枼锔?/div>
+    <h2>杩欎釜娓告垙闇€瑕併€岀數鑴戠増缃戦〉銆?/h2>
+    <p class="sub">
+      鑵捐 START 浜戞父鎴忓彧瀵?b>妗岄潰娴忚鍣?/b>寮€鏀剧綉椤垫父鐜┿€?br>
+      鎵嬫満娴忚鍣ㄩ粯璁や互绉诲姩鐗堣韩浠借闂紝鎵€浠ヤ細鎻愮ず銆屾殏涓嶆敮鎸佺綉椤电増銆嶃€?    </p>
+
+    <div class="steps">
+      <div class="step"><span class="num">1</span>
+        <span>鐐逛笅鏂?<em>澶嶅埗閾炬帴</em>锛屾垨鍦?<em>绯荤粺娴忚鍣?/em>锛圕hrome / 澶稿厠 / 鎵嬫満鑷甫娴忚鍣級涓墦寮€鏈〉</span></div>
+      <div class="step"><span class="num">2</span>
+        <span>鎵撳紑娴忚鍣ㄨ彍鍗曪紝鍕鹃€?<em>銆屾闈㈢増缃戠珯銆?銆岃姹傛闈㈢珯鐐广€?/em></span></div>
+      <div class="step"><span class="num">3</span>
+        <span>椤甸潰鍒锋柊鍚庝細鍙樹负妗岄潰鐗堣韩浠斤紝搴曢儴鎸夐挳浼氬彉鎴?<em>銆岀櫥褰曞悗娓哥帺銆?/em>锛岀櫥褰?QQ / 寰俊鍗冲彲寮€鐜?/span></div>
+    </div>
+
+    <div class="actions">
+      <button class="abtn main" id="copyLink" type="button">馃搵 澶嶅埗娓告垙閾炬帴</button>
+      <button class="abtn ghost" id="openBrowser" type="button">馃寪 鐢ㄧ郴缁熸祻瑙堝櫒鎵撳紑</button>
+      <button class="abtn ghost" id="tryAnyway" type="button">浠嶈鐩存帴灏濊瘯</button>
+    </div>
+
+    <p class="hintSmall">鑻ヨ繖鏄?App 鍐呭祵椤甸潰锛屾闈㈡ā寮忛渶鐢?App 绔缃?UA 鎵嶈兘鐢熸晥</p>
+  </div>
+
   <div id="hintTip"></div>
-  <button class="btn" id="floatBtn" type="button">▣ 退出全屏</button>
+  <button class="btn" id="floatBtn" type="button">鈻?閫€鍑哄叏灞?/button>
 </div>
 
 <script>
 (function(){
+  'use strict';
+
   var DEFAULT_URL = 'https://start.qq.com/webgame/gamedetail/700967?ADTAG=10000000';
   var q = new URLSearchParams(location.search);
-  var GAME_URL = q.get('u') ? decodeURIComponent(q.get('u')) : DEFAULT_URL;
-  var GAME_TITLE = q.get('t') ? decodeURIComponent(q.get('t')) : '金铲铲之战';
-  if (GAME_TITLE) { document.title = GAME_TITLE; document.getElementById('title').textContent = GAME_TITLE; }
-  var frame = document.getElementById('frame');
-  var mask  = document.getElementById('mask');
-  var ring  = document.getElementById('ring');
-  var loadTxt = document.getElementById('loadTxt');
-  var errBox = document.getElementById('err');
-  var bar   = document.getElementById('bar');
-  var fsBtn = document.getElementById('fs');
-  var tip   = document.getElementById('hintTip');
-  var stage = document.getElementById('stage');
+  var GAME_URL   = q.get('u') ? decodeURIComponent(q.get('u')) : DEFAULT_URL;
+  var GAME_TITLE = q.get('t') ? decodeURIComponent(q.get('t')) : '閲戦摬閾蹭箣鎴?;
+  var FORCE      = q.get('try') === '1';
 
-  /* ---------- 返回 ---------- */
-  document.getElementById('back').addEventListener('click', function(){
-    if (history.length > 1) history.back();
-    else location.href = 'main.html';
-  });
+  document.title = GAME_TITLE;
+  document.getElementById('title').textContent = GAME_TITLE;
 
-  /* ---------- 外部打开 ---------- */
-  function openOuter(){ location.href = GAME_URL; }
-  document.getElementById('openOuter').addEventListener('click', openOuter);
+  var frame    = document.getElementById('frame');
+  var mask     = document.getElementById('mask');
+  var ring     = document.getElementById('ring');
+  var loadTxt  = document.getElementById('loadTxt');
+  var errBox   = document.getElementById('err');
+  var guide    = document.getElementById('guide');
+  var bar      = document.getElementById('bar');
+  var fsBtn    = document.getElementById('fs');
+  var tip      = document.getElementById('hintTip');
+  var stage    = document.getElementById('stage');
+  var floatBtn = document.getElementById('floatBtn');
 
-  /* ---------- iframe 载入 ---------- */
+  /* ==========================================================
+     鐜鍒ゅ畾
+     鑵捐 START 鐢?navigator.userAgent 鍒ゆ柇璁惧锛?       绉诲姩 UA 鈫?鍙粰銆屾殏涓嶆敮鎸佺綉椤电増銆?       妗岄潰 UA 鈫?缁欍€岀櫥褰曞悗娓哥帺銆?     鑰?UA 鏄祻瑙堝櫒鍦?HTTP 灞傚彂鍑虹殑锛岀綉椤?JS 鏃犳硶鏀瑰啓瀹?     锛堣法鍩?iframe 閲屾敼 navigator 涔熸棤鏁堬紝瀵艰埅鍚庡嵆琚噸缃級
+     鎵€浠ヨ繖閲屽彧鍋氬垽瀹氫笌寮曞锛屼笉浼€犮€?     ========================================================== */
+  var UA = navigator.userAgent || '';
+  var IS_DESKTOP_UA = /Windows NT|Macintosh|X11|CrOS|Linux x86_64/i.test(UA)
+                      && !/Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(UA);
+  var HAS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+  function showTip(txt){
+    tip.textContent = txt;
+    tip.classList.add('on');
+    clearTimeout(showTip._t);
+    showTip._t = setTimeout(function(){ tip.classList.remove('on'); }, 2200);
+  }
+
+  /* ---------- 杞藉叆 ---------- */
   var settled = false;
-  function ok(){ settled = true; mask.classList.add('gone'); }
-  function fail(){
-    if (settled) return;
-    ring.style.display = 'none';
-    loadTxt.style.display = 'none';
+  function markLoaded(){ if (settled) return; settled = true; mask.classList.add('gone'); }
+  function markFailed(){
+    if (settled) return; settled = true;
+    ring.style.display = 'none'; loadTxt.style.display = 'none';
     errBox.classList.add('on');
   }
+
+  function loadGame(){
+    mask.classList.remove('gone');
+    settled = false;
+    ring.style.display = ''; loadTxt.style.display = ''; errBox.classList.remove('on');
+    frame.src = GAME_URL;
+    setTimeout(function(){ if (!settled) markLoaded(); }, 7000);
+    setTimeout(function(){ if (!settled) markFailed(); }, 16000);
+  }
+
   frame.addEventListener('load', function(){
-    if (frame.src && frame.src !== 'about:blank') ok();
+    var s = frame.getAttribute('src') || '';
+    if (s && s !== 'about:blank') markLoaded();
   });
-  setTimeout(function(){ if (!settled) ok(); }, 6000);   // 跨域拿不到 load 时兜底
-  setTimeout(function(){ if (!settled) fail(); }, 14000);
 
-  try { frame.src = GAME_URL; } catch(e){ fail(); }
+  /* 绉诲姩绔笖鏈己鍒跺皾璇?鈫?鏄剧ず寮曞锛涙闈?UA 鈫?鐩存帴宓屽叆 */
+  if (!IS_DESKTOP_UA && !FORCE) {
+    guide.classList.add('on');
+    mask.classList.add('gone');
+  } else {
+    loadGame();
+  }
 
-  /* ---------- 全屏开关 ---------- */
+  /* ---------- 寮曞椤靛姩浣?---------- */
+  function copyText(txt){
+    return new Promise(function(resolve){
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function(){ resolve(true); }, function(){ resolve(fallback()); });
+      } else { resolve(fallback()); }
+      function fallback(){
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.cssText = 'position:fixed;top:-9999px;opacity:0';
+          document.body.appendChild(ta);
+          ta.select(); ta.setSelectionRange(0, txt.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch(e){ return false; }
+      }
+    });
+  }
+
+  document.getElementById('copyLink').addEventListener('click', function(){
+    copyText(GAME_URL).then(function(ok){
+      showTip(ok ? '閾炬帴宸插鍒讹紝鍘绘祻瑙堝櫒鎵撳紑鍚? : '澶嶅埗澶辫触锛岃闀挎寜鏈〉鎵嬪姩澶嶅埗');
+    });
+  });
+
+  document.getElementById('openBrowser').addEventListener('click', function(){
+    /* 灏濊瘯鎶婇摼鎺ヤ氦缁欑郴缁熸祻瑙堝櫒銆俉ebView 鍐?intent:// 浼氳鎷︽埅鎴栧拷鐣?*/
+    var noScheme = GAME_URL.replace(/^https?:\/\//, '');
+    var isAndroid = /Android/i.test(UA);
+
+    if (isAndroid) {
+      var intentUrl = 'intent://' + noScheme +
+        '#Intent;scheme=https;package=com.android.chrome;end';
+      var t0 = Date.now();
+      try { location.href = intentUrl; } catch(e) {}
+      setTimeout(function(){
+        /* 1.2 绉掑唴杩樺仠鐣欏湪鏈〉 鈫?Chrome 娌¤捣鏉ワ紝閫€鍥炲師濮嬮摼鎺?*/
+        if (Date.now() - t0 < 3000 && !document.hidden) {
+          showTip('鏈兘鍞よ捣娴忚鍣紝璇锋墜鍔ㄥ鍒堕摼鎺?);
+        }
+      }, 1300);
+    } else {
+      showTip('璇烽暱鎸夊鍒堕摼鎺ワ紝鍦?Safari 涓墦寮€');
+    }
+  });
+
+  document.getElementById('tryAnyway').addEventListener('click', function(){
+    guide.classList.remove('on');
+    loadGame();
+  });
+
+  /* ---------- 杩斿洖 ---------- */
+  document.getElementById('back').addEventListener('click', function(){
+    location.href = 'main.html';
+  });
+  document.getElementById('openOuter').addEventListener('click', function(){
+    location.href = GAME_URL;
+  });
+
+  /* ---------- 鍏ㄥ睆 ---------- */
   function isFs(){
     return document.fullscreenElement || document.webkitFullscreenElement ||
            document.mozFullScreenElement || document.msFullscreenElement;
-  }
-  function showTip(txt){
-    tip.textContent = txt; tip.classList.add('on');
-    clearTimeout(showTip._t);
-    showTip._t = setTimeout(function(){ tip.classList.remove('on'); }, 1600);
   }
   function enterFs(el){
     var fn = el.requestFullscreen || el.webkitRequestFullscreen ||
@@ -164,9 +276,9 @@
     if (!fn) return false;
     try {
       var p = fn.call(el, { navigationUI: 'hide' });
-      if (p && p.catch) p.catch(function(){ immersive(true); });   // 失败则退化沉浸
+      if (p && p.catch) p.catch(function(){ immersive(true); });
       return true;
-    } catch(e) { return false; }
+    } catch(e){ return false; }
   }
   function exitFs(){
     var fn = document.exitFullscreen || document.webkitExitFullscreen ||
@@ -175,56 +287,32 @@
     try { var p = fn.call(document); if (p && p.catch) p.catch(function(){}); return true; }
     catch(e){ return false; }
   }
-
-  /* 沉浸模式：隐藏工具条，腾出整屏 */
   function immersive(on){
     bar.classList.toggle('hide', on);
-    fsBtn.textContent = on ? '退出沉浸' : '全屏';
-    document.getElementById('floatBtn').classList.toggle('on', on);
-    showTip(on ? '沉浸模式 · 点右上角「退出」恢复工具条' : '已退出沉浸模式');
+    fsBtn.textContent = on ? '閫€鍑烘矇娴? : '鍏ㄥ睆';
+    floatBtn.classList.toggle('on', on);
+    showTip(on ? '娌夋蹈妯″紡 路 鐐瑰彸涓婅銆屸枺 閫€鍑哄叏灞忋€嶆仮澶? : '宸查€€鍑烘矇娴告ā寮?);
   }
-
-  /* 浮动救急按钮：工具条隐藏时也能退出 */
-  document.getElementById('floatBtn').addEventListener('click', function(){
-    if (isFs()) { exitFs(); }
+  floatBtn.addEventListener('click', function(){
+    if (isFs()) exitFs();
     if (bar.classList.contains('hide')) immersive(false);
   });
-
   fsBtn.addEventListener('click', function(){
     if (isFs()) { exitFs(); return; }
-    var entering = enterFs(stage);
-    if (!entering) {
-      immersive(!bar.classList.contains('hide'));   // iOS 等不支持元素全屏
-      return;
-    }
-    // requestFullscreen 可能被策略拒绝：短暂等待后确认，没进就退化
-    setTimeout(function(){
-      if (!isFs()) immersive(true);
-    }, 350);
+    if (!enterFs(stage)) { immersive(!bar.classList.contains('hide')); return; }
+    setTimeout(function(){ if (!isFs()) immersive(true); }, 350);
   });
-
   function onFsChange(){
     var on = !!isFs();
-    fsBtn.textContent = on ? '退出全屏' : '全屏';
+    fsBtn.textContent = on ? '閫€鍑哄叏灞? : '鍏ㄥ睆';
     bar.classList.toggle('hide', on);
-    document.getElementById('floatBtn').classList.toggle('on', on);
-    document.getElementById('fsTip') && document.getElementById('fsTip').remove();
-    if (on) {
-      var t = document.createElement('div');
-      t.id = 'fsTip';
-      t.textContent = '轻点右上角退出全屏';
-      t.style.cssText = 'position:absolute;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:19;' +
-        'padding:6px 14px;border-radius:16px;background:rgba(0,0,0,.55);color:#DCE7F7;' +
-        'font-size:12px;opacity:.9;pointer-events:none;transition:opacity .4s';
-      stage.appendChild(t);
-      setTimeout(function(){ if (t) t.style.opacity = '0'; }, 2200);
-      setTimeout(function(){ if (t && t.parentNode) t.remove(); }, 3000);
-    }
+    floatBtn.classList.toggle('on', on);
+    if (on) showTip('鐐瑰彸涓婅鍙€€鍑哄叏灞?);
   }
   ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange']
     .forEach(function(ev){ document.addEventListener(ev, onFsChange); });
 
-  /* ---------- 安卓返回键兜底 ---------- */
+  /* ---------- 瀹夊崜杩斿洖閿?---------- */
   history.replaceState({ play: 1 }, '');
   window.addEventListener('popstate', function(){
     if (isFs()) { exitFs(); history.pushState({ play: 1 }, ''); return; }
