@@ -446,6 +446,55 @@
 
   /* 安琪拉试验机：4 列小卡 */
   .more-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+
+  /* ===== 外链游戏横幅：跨整行，跳转独立播放器（play.html） ===== */
+  .banner-game{
+    grid-column:1 / -1;
+    position:relative;display:flex;align-items:center;gap:12px;
+    min-height:74px;padding:11px 15px 11px 13px;cursor:pointer;
+    background:linear-gradient(135deg,#CFE6FF,#E4D6FA 55%,#FFE0EC);
+    border:none;border-radius:var(--wob-a);
+    box-shadow:4px 5px 0 rgba(90,70,50,.16);
+    transform:rotate(-.5deg);
+    transition:transform .18s,box-shadow .18s;
+    overflow:hidden;
+  }
+  .banner-game:hover{transform:rotate(0) translateY(-2px);box-shadow:5px 7px 0 rgba(90,70,50,.2)}
+  .banner-game:active{transform:translate(1px,2px);box-shadow:2px 3px 0 rgba(90,70,50,.16)}
+  .bg-ic{
+    flex:none;width:52px;height:52px;border-radius:var(--wob-d);
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;box-shadow:2px 3px 0 rgba(90,70,50,.15);
+    font-size:30px;line-height:1;
+  }
+  .bg-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .bg-txt b{font-size:16px;font-weight:900;color:var(--ink);letter-spacing:.5px;line-height:1.2}
+  .bg-txt em{
+    font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink2);
+    line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .bg-go{
+    flex:none;display:flex;align-items:center;gap:3px;
+    padding:6px 12px;border-radius:14px;
+    background:var(--crayon-p);color:#fff;
+    font-size:12px;font-weight:900;white-space:nowrap;
+    box-shadow:2px 3px 0 rgba(90,70,50,.22);
+  }
+  .bg-new{
+    position:absolute;top:0;right:0;z-index:2;
+    padding:3px 10px 4px 12px;
+    background:var(--crayon-y);color:#fff;
+    font-size:9.5px;font-weight:900;letter-spacing:1px;
+    border-bottom-left-radius:12px;
+  }
+  .banner-game.enter{animation:boxIn .42s cubic-bezier(.2,.9,.3,1.25) both}
+  @media (max-width:560px){
+    .banner-game{min-height:68px;gap:10px;padding:10px 12px}
+    .bg-ic{width:44px;height:44px;font-size:26px}
+    .bg-txt b{font-size:15px}
+    .bg-txt em{font-size:10px}
+    .bg-go{padding:5px 10px;font-size:11.5px}
+  }
   .mini-card{position:relative;display:flex;min-width:0;aspect-ratio:1/1;padding:3px;cursor:pointer;
     background:#fff;border:none;border-radius:var(--wob-d);
     box-shadow:3px 4px 0 rgba(90,70,50,.13);
@@ -2545,6 +2594,50 @@ document.getElementById('menuMask').addEventListener('click', function(){
   if (mpPlay && window.MutationObserver) new MutationObserver(syncPlay).observe(mpPlay, {childList:true, characterData:true, subtree:true});
   syncPlay();
 
+  /* ---- 外链游戏横幅：金铲铲之战（跳独立播放器，可全屏/返回） ---- */
+  var BANNERS = [
+    {
+      id: 'ban-jcc',
+      name: '金铲铲之战',
+      desc: '自走棋 · 全屏畅玩',
+      icon: '⚔️',
+      url: 'https://start.qq.com/webgame/gamedetail/700967?ADTAG=10000000',
+      tag: 'NEW'
+    }
+  ];
+  function injectBanners(){
+    var stage = document.getElementById('stage');
+    if (!stage) return;
+    var more = stage.querySelector('.more-grid');
+    if (!more) return;
+    for (var i = 0; i < BANNERS.length; i++) {
+      var b = BANNERS[i];
+      if (more.querySelector('[data-ban="' + b.id + '"]')) continue;
+      var el = document.createElement('div');
+      el.className = 'banner-game enter wob wob-b';
+      el.setAttribute('data-ban', b.id);
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.innerHTML =
+        (b.tag ? '<span class="bg-new">' + b.tag + '</span>' : '') +
+        '<span class="bg-ic">' + b.icon + '</span>' +
+        '<span class="bg-txt"><b>' + b.name + '</b><em>' + b.desc + '</em></span>' +
+        '<span class="bg-go">进入 ▸</span>';
+      (function (game) {
+        function go() {
+          location.href = 'play.html?u=' + encodeURIComponent(game.url) +
+                          '&t=' + encodeURIComponent(game.name);
+        }
+        el.addEventListener('click', go);
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+        });
+      })(b);
+      /* 插到网格最前面 */
+      more.insertBefore(el, more.firstChild);
+    }
+  }
+
   /* ---- 游戏墙贴纸装饰：区块标签 / 主推编号 / 序号（render 后自动补，幂等） ---- */
   var TAGS = {
     '觉醒射手宫': '★ 本周主推',
@@ -2555,6 +2648,7 @@ document.getElementById('menuMask').addEventListener('click', function(){
   function decorate(){
     var stage = document.getElementById('stage');
     if (!stage) return;
+    injectBanners();
     var secs = stage.querySelectorAll('.sec');
     for (var s = 0; s < secs.length; s++) {
       var head = secs[s].querySelector('.sec-head b');
