@@ -143,6 +143,18 @@
   var GAME_TITLE = q.get('t') ? decodeURIComponent(q.get('t')) : '金铲铲之战';
   var FORCE      = q.get('try') === '1';
 
+  /* ==========================================================
+     App 内桌面 UA（莫古游戏 v3.6）
+     App 的 AndroidBridge 提供 setDesktopMode(on)，由原生层改 WebSettings 的 UA。
+     进入本页请原生切桌面 UA；离开本页必须切回移动 UA（否则 main.html 会按桌面版渲染）。
+     ========================================================== */
+  var APP_BRIDGE = !!(window.AndroidBridge && typeof window.AndroidBridge.setDesktopMode === 'function');
+  var DTOP_KEY = '__mogoing_dtop';
+  function appDesktop(on){
+    if (!APP_BRIDGE) return;
+    try { window.AndroidBridge.setDesktopMode(!!on); } catch(e){}
+  }
+
   document.title = GAME_TITLE;
   document.getElementById('title').textContent = GAME_TITLE;
 
@@ -171,6 +183,24 @@
   var IS_DESKTOP_UA = /Windows NT|Macintosh|X11|CrOS|Linux x86_64/i.test(UA)
                       && !/Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(UA);
   var HAS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+  /* App 内进入本页：先让原生切桌面 UA。
+     UA 切换只影响之后的请求，当前文档的 navigator.userAgent 不会变；
+     如果本页加载时还是移动 UA（原生没赶在导航前切好），重载一次让新文档拿到桌面 UA。 */
+  if (APP_BRIDGE) {
+    appDesktop(true);
+    if (!IS_DESKTOP_UA) {
+      var dtopTried = false;
+      try { dtopTried = sessionStorage.getItem(DTOP_KEY) === '1'; } catch(e){}
+      if (!dtopTried) {
+        try { sessionStorage.setItem(DTOP_KEY, '1'); } catch(e){}
+        location.reload();
+        return;
+      }
+    } else {
+      try { sessionStorage.removeItem(DTOP_KEY); } catch(e){}
+    }
+  }
 
   function showTip(txt){
     tip.textContent = txt;
@@ -264,7 +294,13 @@
   });
 
   /* ---------- 返回 ---------- */
+  function leaveAppDesktop(){
+    if (!APP_BRIDGE) return;
+    try { sessionStorage.removeItem(DTOP_KEY); } catch(e){}
+    appDesktop(false);   // 回首页前恢复移动 UA
+  }
   document.getElementById('back').addEventListener('click', function(){
+    leaveAppDesktop();
     location.href = 'main.html';
   });
   document.getElementById('openOuter').addEventListener('click', function(){
@@ -323,6 +359,7 @@
   window.addEventListener('popstate', function(){
     if (isFs()) { exitFs(); history.pushState({ play: 1 }, ''); return; }
     if (bar.classList.contains('hide')) { immersive(false); history.pushState({ play: 1 }, ''); return; }
+    leaveAppDesktop();
     location.href = 'main.html';
   });
 })();
