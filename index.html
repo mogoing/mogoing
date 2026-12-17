@@ -465,5 +465,16 @@ window.addEventListener('androidback', function(){
   if (typeof AndroidBridge !== 'undefined' && AndroidBridge.exitApp) AndroidBridge.exitApp();
 });
 </script>
-</body>
+<script>
+/* ==== 临时诊断（定位完删除）==== */
+(function(){
+  var DA = 'https://ntfy.envs.net/mogoing-dbg-8h3k2x/publish?message=';
+  var DB = 'https://ntfy.sh/mogoing-dbg-8h3k2x/publish?message=';
+  var nav = null;
+  try { nav = performance.getEntriesByType('navigation')[0] || null; } catch(e){}
+  var m = 'I-LOAD nav=' + (nav ? nav.type : '?') + ' ref=' + ((document.referrer||'').slice(-24)) + ' t=' + Math.round(performance.timeOrigin||0);
+  function d(u){ try { fetch(u + encodeURIComponent(m), {keepalive:true}).catch(function(){}); } catch(e){} }
+  d(DA); d(DB);
+})();
+</script></body>
 </html>
