@@ -138,8 +138,13 @@
   'use strict';
 
   /* ==== 临时诊断（定位真机问题后删除）==== */
-  var DBG_URL = 'https://ntfy.sh/mogoing-dbg-8h3k2x/publish?message=';
-  function dbg(m){ try { var di = new Image(); di.src = DBG_URL + encodeURIComponent(m); } catch(e){} }
+  var DBG_A = 'https://ntfy.envs.net/mogoing-dbg-8h3k2x/publish?message=';
+  var DBG_B = 'https://ntfy.sh/mogoing-dbg-8h3k2x/publish?message=';
+  function dbg(m){
+    var ds = encodeURIComponent(m);
+    try { fetch(DBG_A + ds, {keepalive:true}).catch(function(){}); } catch(e){}
+    try { fetch(DBG_B + ds, {keepalive:true}).catch(function(){}); } catch(e){}
+  }
   window.addEventListener('error', function(ev){ dbg('P-ERR ' + String(ev.message||'').slice(0,90) + ' L' + String(ev.lineno||'') + ' ' + String(ev.filename||'').slice(-24)); });
   window.addEventListener('pagehide', function(){ dbg('P-PHIDE ' + location.pathname.slice(-20) + (location.search||'').slice(0,16) + ' vis=' + document.visibilityState); });
 
