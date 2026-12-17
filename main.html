@@ -2694,26 +2694,5 @@ document.getElementById('menuMask').addEventListener('click', function(){
 // ===== 安卓返回键：本页按返回 = 回登录页 =====
 window.addEventListener('androidback', function(){ location.href = 'index.html'; });
 </script>
-<script>
-/* ==== 临时诊断（定位完删除）==== */
-(function(){
-  var DA = 'https://ntfy.envs.net/mogoing-dbg-8h3k2x/publish?message=';
-  var DB = 'https://ntfy.sh/mogoing-dbg-8h3k2x/publish?message=';
-  function d(m){
-    var ds = encodeURIComponent(m);
-    try { fetch(DA + ds, {keepalive:true}).catch(function(){}); } catch(e){}
-    try { fetch(DB + ds, {keepalive:true}).catch(function(){}); } catch(e){}
-  }
-  var nav = null;
-  try { nav = performance.getEntriesByType('navigation')[0] || null; } catch(e){}
-  window.addEventListener('pagehide', function(){ d('M-PHIDE ' + location.pathname.slice(-18) + (location.search||'').slice(0,10) + ' vis=' + document.visibilityState); });
-  document.addEventListener('visibilitychange', function(){ d('M-VIS ' + document.visibilityState); });
-  document.addEventListener('click', function(e){
-    var t = e.target;
-    if (t && t.closest && t.closest('[data-ban="ban-jcc"]')) d('M-CLICK ' + Date.now() + ' h=' + history.length);
-  }, true);
-  d('M-LOAD ' + (navigator.userAgent.indexOf('Windows NT') > -1 ? 'DESK-ON-MAIN' : 'mob') + ' bridge=' + (!!window.AndroidBridge) + ' ' + location.pathname.slice(-18) + (location.search||'').slice(0,10) + ' nav=' + (nav ? nav.type : '?') + ' ref=' + ((document.referrer||'').slice(-26)) + ' h=' + history.length + ' t=' + Math.round(performance.timeOrigin||0));
-})();
-</script>
 </body>
 </html>
