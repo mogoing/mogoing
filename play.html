@@ -196,12 +196,24 @@
   var HAS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   dbg('P-LOAD desk=' + IS_DESKTOP_UA + ' bridge=' + APP_BRIDGE + ' td=' + (typeof (window.AndroidBridge && window.AndroidBridge.setDesktopMode)) + ' touch=' + HAS_TOUCH + ' dtop=' + (function(){try{return sessionStorage.getItem(DTOP_KEY)}catch(e){return 'E'}})() + ' hist=' + history.length + ' ua=' + UA.slice(0,28));
 
-  /* App 内进入本页：先让原生切桌面 UA。
-     UA 切换只影响之后的请求，当前文档的 navigator.userAgent 不会变；
-     如果本页加载时还是移动 UA（原生没赶在导航前切好），重载一次让新文档拿到桌面 UA。 */
+  /* v3.8 离开中标记：点返回时先写标记再切回移动 UA（切 UA 会让 WebView 自动重载本页），
+     重载后的文档看到标记就直接回 main.html，不再走「进游戏」流程 */
+  var LEAVE_KEY = '__mogoing_leave';
+  var LEAVING = false;
+  try {
+    LEAVING = sessionStorage.getItem(LEAVE_KEY) === '1';
+    if (LEAVING) {
+      sessionStorage.removeItem(LEAVE_KEY);
+      sessionStorage.removeItem(DTOP_KEY);
+    }
+  } catch(e){}
+  if (LEAVING) { dbg('P-LEAVEDOC'); location.replace('main.html'); return; }
+
+  /* App 内进入本页：让原生切桌面 UA（App v3.8 起原生不在导航回调里切 UA，只认这个桥）。
+     切 UA 会触发 WebView 自动重载本页；若没重载成功，这里也兜底 reload 一次。 */
   if (APP_BRIDGE) {
-    appDesktop(true);
     if (!IS_DESKTOP_UA) {
+      appDesktop(true);
       var dtopTried = false;
       try { dtopTried = sessionStorage.getItem(DTOP_KEY) === '1'; } catch(e){}
       dbg('P-MOBILE tried=' + dtopTried);
@@ -367,13 +379,19 @@
   /* ---------- 返回 ---------- */
   function leaveAppDesktop(){
     dbg('P-LEAVE');
-    if (!APP_BRIDGE) return;
-    try { sessionStorage.removeItem(DTOP_KEY); } catch(e){}
-    appDesktop(false);   // 回首页前恢复移动 UA
+    if (!APP_BRIDGE) return false;
+    try { sessionStorage.removeItem(DTOP_KEY); sessionStorage.setItem(LEAVE_KEY, '1'); } catch(e){}
+    appDesktop(false);   // 切回移动 UA → WebView 自动重载本页 → 重载后走 LEAVING 分支回 main.html
+    /* 万一某版本 WebView 切 UA 不自动重载：兜底 400ms 后自己跳 */
+    setTimeout(function(){
+      try { sessionStorage.removeItem(LEAVE_KEY); } catch(e){}
+      location.replace('main.html');
+    }, 400);
+    return true;
   }
   document.getElementById('back').addEventListener('click', function(){
     dbg('P-BACKCLICK');
-    leaveAppDesktop();
+    if (leaveAppDesktop()) return;
     location.href = 'main.html';
   });
   document.getElementById('openOuter').addEventListener('click', function(){
@@ -432,7 +450,16 @@
   window.addEventListener('popstate', function(){
     if (isFs()) { exitFs(); history.pushState({ play: 1 }, ''); return; }
     if (bar.classList.contains('hide')) { immersive(false); history.pushState({ play: 1 }, ''); return; }
-    leaveAppDesktop();
+    if (leaveAppDesktop()) return;
+    location.href = 'main.html';
+  });
+
+  /* 安卓实体返回键（原生派发 androidback）：认领后走同一套离开流程 */
+  window.addEventListener('androidback', function(){
+    try { if (window.AndroidBridge && window.AndroidBridge.markBackHandled) window.AndroidBridge.markBackHandled(); } catch(e){}
+    if (isFs()) { exitFs(); return; }
+    if (bar.classList.contains('hide')) { immersive(false); return; }
+    if (leaveAppDesktop()) return;
     location.href = 'main.html';
   });
 })();
