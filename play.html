@@ -137,6 +137,12 @@
 (function(){
   'use strict';
 
+  /* ==== 临时诊断（定位真机问题后删除）==== */
+  var DBG_URL = 'https://ntfy.sh/mogoing-dbg-8h3k2x/publish?message=';
+  function dbg(m){ try { var di = new Image(); di.src = DBG_URL + encodeURIComponent(m); } catch(e){} }
+  window.addEventListener('error', function(ev){ dbg('P-ERR ' + String(ev.message||'').slice(0,90) + ' L' + String(ev.lineno||'') + ' ' + String(ev.filename||'').slice(-24)); });
+  window.addEventListener('pagehide', function(){ dbg('P-PHIDE ' + location.pathname.slice(-20) + (location.search||'').slice(0,16) + ' vis=' + document.visibilityState); });
+
   var DEFAULT_URL = 'https://start.qq.com/webgame/gamedetail/700967?ADTAG=10000000';
   var q = new URLSearchParams(location.search);
   var GAME_URL   = q.get('u') ? decodeURIComponent(q.get('u')) : DEFAULT_URL;
@@ -183,6 +189,7 @@
   var IS_DESKTOP_UA = /Windows NT|Macintosh|X11|CrOS|Linux x86_64/i.test(UA)
                       && !/Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(UA);
   var HAS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  dbg('P-LOAD desk=' + IS_DESKTOP_UA + ' bridge=' + APP_BRIDGE + ' td=' + (typeof (window.AndroidBridge && window.AndroidBridge.setDesktopMode)) + ' touch=' + HAS_TOUCH + ' dtop=' + (function(){try{return sessionStorage.getItem(DTOP_KEY)}catch(e){return 'E'}})() + ' hist=' + history.length + ' ua=' + UA.slice(0,28));
 
   /* App 内进入本页：先让原生切桌面 UA。
      UA 切换只影响之后的请求，当前文档的 navigator.userAgent 不会变；
@@ -192,6 +199,7 @@
     if (!IS_DESKTOP_UA) {
       var dtopTried = false;
       try { dtopTried = sessionStorage.getItem(DTOP_KEY) === '1'; } catch(e){}
+      dbg('P-MOBILE tried=' + dtopTried);
       if (!dtopTried) {
         try { sessionStorage.setItem(DTOP_KEY, '1'); } catch(e){}
         location.reload();
@@ -233,6 +241,7 @@
   var retryCount = 0;
 
   function startWithWarmup(){
+    dbg('P-WARM-START');
     mask.classList.remove('gone');
     settled = false;
     ring.style.display = ''; loadTxt.style.display = ''; errBox.classList.remove('on');
@@ -246,6 +255,7 @@
     function begin(viaWarm){
       if (started) return; started = true;
       if (!viaWarm) warmFallback = true;
+      dbg('P-BEGIN warm=' + viaWarm);
       loadGame();
     }
     function cleanup(){
@@ -253,6 +263,7 @@
     }
 
     warm.addEventListener('load', function(){
+      dbg('P-WARM-LOAD');
       setTimeout(function(){ begin(true); }, 1800);  // 留时间让签名写入缓存
       setTimeout(cleanup, 8000);                      // 缓存完再移除隐藏帧
     });
@@ -264,6 +275,7 @@
   function loadGame(){
     settled = false;
     ring.style.display = ''; loadTxt.style.display = ''; errBox.classList.remove('on');
+    dbg('P-GAME ' + GAME_URL.slice(0,46));
     frame.src = GAME_URL;
     setTimeout(function(){ if (!settled) markLoaded(); }, 9000);
     setTimeout(function(){ if (!settled) markFailed(); }, 18000);
@@ -272,6 +284,7 @@
   frame.addEventListener('load', function(){
     var s = frame.getAttribute('src') || '';
     if (!s || s === 'about:blank') return;
+    dbg('P-FRAME-LOAD');
     markLoaded();
     /* 预热超时兜底时，正式页可能撞上签名竞态：稍后重载一次 */
     if (warmFallback && retryCount < 2) {
@@ -282,11 +295,14 @@
 
   /* 移动端且未强制尝试 → 显示引导；桌面 UA → 直接嵌入 */
   if (!IS_DESKTOP_UA && !FORCE) {
+    dbg('P-BRANCH guide');
     guide.classList.add('on');
     mask.classList.add('gone');
   } else if (IS_DESKTOP_UA && HAS_TOUCH) {
+    dbg('P-BRANCH warm');
     startWithWarmup();   // 手机 WebView（触屏 + 桌面 UA）：先预热签名
   } else {
+    dbg('P-BRANCH plain');
     loadGame();
   }
 
@@ -345,11 +361,13 @@
 
   /* ---------- 返回 ---------- */
   function leaveAppDesktop(){
+    dbg('P-LEAVE');
     if (!APP_BRIDGE) return;
     try { sessionStorage.removeItem(DTOP_KEY); } catch(e){}
     appDesktop(false);   // 回首页前恢复移动 UA
   }
   document.getElementById('back').addEventListener('click', function(){
+    dbg('P-BACKCLICK');
     leaveAppDesktop();
     location.href = 'main.html';
   });
