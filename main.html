@@ -2626,7 +2626,8 @@ document.getElementById('menuMask').addEventListener('click', function(){
       (function (game) {
         function go() {
           location.href = 'play.html?u=' + encodeURIComponent(game.url) +
-                          '&t=' + encodeURIComponent(game.name);
+                          '&t=' + encodeURIComponent(game.name) +
+                          '&_=' + Date.now();
         }
         el.addEventListener('click', go);
         el.addEventListener('keydown', function (e) {
