@@ -218,24 +218,74 @@
     errBox.classList.add('on');
   }
 
-  function loadGame(){
+  /* ==========================================================
+     START h5 页首屏竞态（2026-12 实测）：
+       页面会异步向服务端取客户端签名 start-client-header，
+       但详情接口只等 1 秒；拿不到就带空签名请求 → 返回 10172 →
+       页面显示「暂不支持，请前往首页体验更多游戏」。
+       签名拿到后会写入 cookie/localStorage，之后再加载就正常。
+     所以触屏 + 桌面 UA 嵌入前，先用一个隐藏 iframe 预热一次
+     （加载 h5game 首页，它会触发签名接口），把签名缓存好再加载正式页；
+     若预热超时没赶上，则正式页加载后再兜底重载。
+     ========================================================== */
+  var WARM_URL = 'https://start.qq.com/h5game/home';
+  var warmFallback = false;   // 是否走了预热超时兜底
+  var retryCount = 0;
+
+  function startWithWarmup(){
     mask.classList.remove('gone');
     settled = false;
     ring.style.display = ''; loadTxt.style.display = ''; errBox.classList.remove('on');
+
+    var warm = document.createElement('iframe');
+    warm.tabIndex = -1;
+    warm.setAttribute('aria-hidden', 'true');
+    warm.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0;border:0;pointer-events:none';
+
+    var started = false;
+    function begin(viaWarm){
+      if (started) return; started = true;
+      if (!viaWarm) warmFallback = true;
+      loadGame();
+    }
+    function cleanup(){
+      try { if (warm.parentNode) warm.parentNode.removeChild(warm); } catch(e){}
+    }
+
+    warm.addEventListener('load', function(){
+      setTimeout(function(){ begin(true); }, 1800);  // 留时间让签名写入缓存
+      setTimeout(cleanup, 8000);                      // 缓存完再移除隐藏帧
+    });
+    setTimeout(function(){ begin(false); }, 5000);    // 预热超时：先放正式页
+    warm.src = WARM_URL;
+    document.body.appendChild(warm);
+  }
+
+  function loadGame(){
+    settled = false;
+    ring.style.display = ''; loadTxt.style.display = ''; errBox.classList.remove('on');
     frame.src = GAME_URL;
-    setTimeout(function(){ if (!settled) markLoaded(); }, 7000);
-    setTimeout(function(){ if (!settled) markFailed(); }, 16000);
+    setTimeout(function(){ if (!settled) markLoaded(); }, 9000);
+    setTimeout(function(){ if (!settled) markFailed(); }, 18000);
   }
 
   frame.addEventListener('load', function(){
     var s = frame.getAttribute('src') || '';
-    if (s && s !== 'about:blank') markLoaded();
+    if (!s || s === 'about:blank') return;
+    markLoaded();
+    /* 预热超时兜底时，正式页可能撞上签名竞态：稍后重载一次 */
+    if (warmFallback && retryCount < 2) {
+      retryCount++;
+      setTimeout(function(){ loadGame(); }, 3500);
+    }
   });
 
   /* 移动端且未强制尝试 → 显示引导；桌面 UA → 直接嵌入 */
   if (!IS_DESKTOP_UA && !FORCE) {
     guide.classList.add('on');
     mask.classList.add('gone');
+  } else if (IS_DESKTOP_UA && HAS_TOUCH) {
+    startWithWarmup();   // 手机 WebView（触屏 + 桌面 UA）：先预热签名
   } else {
     loadGame();
   }
